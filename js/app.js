@@ -159,4 +159,4 @@ $('#back').onclick = () => history.back();
 $('#snd').onclick = e => { const o = sound.toggle(), b = e.currentTarget; b.setAttribute('aria-pressed', o); b.innerHTML = ic(o ? 'volume-2' : 'volume-x'); };
 if (!calm && matchMedia('(pointer:fine)').matches) $('#fv').onpointermove = e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; $$('[data-d]').forEach(n => { n.style.translate = `${x * n.dataset.d}px ${y * n.dataset.d}px`; }); };
 show(valid(history.state));
-requestIdleCallback?.(() => ['q1_0', 'q1_1', 'q1_2', 'q1_3', 'f_nice', 'f_wow'].forEach(n => { new Image().src = `img/${n}.webp`; }));
+setTimeout(() => ['q1_0', 'q1_1', 'q1_2', 'q1_3', 'f_nice', 'f_wow'].forEach(n => { new Image().src = `img/${n}.webp`; }), 1200);
