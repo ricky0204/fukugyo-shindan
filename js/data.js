@@ -1,5 +1,5 @@
 // 質問・採点・結果の文章。ここを直すと、画面の内容が変わります。
-export const LINE = { x: 'https://lin.ee/UW5xCZG', note: 'https://lin.ee/NCkZXlq', threads: 'https://lin.ee/5StpoIV', other: 'https://lin.ee/ufNB5XI' };
+export const LINE = { x: 'https://lin.ee/UW5xCZG', note: 'https://lin.ee/NCkZXlq', threads: 'https://lin.ee/5StpoIV', meta: 'https://lin.ee/NoLq8XZ', other: 'https://lin.ee/ufNB5XI' };
 export const KEYWORD = '特典';
 export const TALK = 'https://line.me/R/oaMessage/%40980gwfpl/?' + encodeURIComponent(KEYWORD);
 
