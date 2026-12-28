@@ -1,7 +1,7 @@
 # あなたに合う副業診断
 
 8問に遊ぶように答えると、8タイプの中から合う副業がわかる診断ページです。
-https://ricky0204.github.io/fukugyo-shindan/
+https://chokudori-shindan.onrender.com/
 
 - 質問・採点・結果の文章、LINEのリンク：`js/data.js`
 - 8つの答え方（写真・声・ダイヤル・勝ち抜き戦・モザイク・長押し・スワイプ・通知）：`js/widgets.js`
