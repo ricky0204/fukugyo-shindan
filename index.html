@@ -17,12 +17,12 @@
 <link rel="preload" as="font" type="font/woff2" href="css/noto.woff2" crossorigin>
 <link rel="preload" as="image" href="img/title.webp">
 <link rel="preload" as="image" href="img/woman.webp">
-<link rel="stylesheet" href="css/style.css?v=4">
-<script type="module" src="js/app.js?v=4"></script>
+<link rel="stylesheet" href="css/style.css?v=5">
+<script type="module" src="js/app.js?v=5"></script>
 </head>
 <body>
 <main id="home">
-  <section class="fv" id="fv">
+  <section class="fv" id="fv" data-s="トップ">
     <div class="rays" aria-hidden="true"></div>
     <h1 class="fv-title">
       <span class="kick">副業選び、<br>勘で決めない。<svg viewBox="0 0 300 34" aria-hidden="true"><path pathLength="1" d="M4 24 C80 12 150 8 190 9 L150 26 C200 16 250 10 296 7"/></svg></span>
@@ -33,12 +33,12 @@
     <div class="fv-cta"><button class="btn start" type="button">診断をはじめる<i data-i="arrow-right"></i></button><p>登録なし。答えはこの画面の中だけで使います。</p></div>
   </section>
 
-  <section class="sec types">
+  <section class="sec types" data-s="8タイプ">
     <h2 class="slant">あなたは、<br>どのタイプ？</h2>
     <div class="strip" id="strip" tabindex="0" aria-label="8つのタイプ"></div>
   </section>
 
-  <section class="sec play">
+  <section class="sec play" data-s="答え方">
     <h2 class="slant">8問ぜんぶ、<br>答え方がちがう。</h2>
     <ul class="moves">
       <li><i data-i="rotate-cw"></i><b>回す</b><span>使える時間をダイヤルで</span></li>
@@ -50,14 +50,16 @@
     <button class="btn start" type="button">診断をはじめる<i data-i="arrow-right"></i></button>
   </section>
 
-  <section class="sec faq">
+  <section class="sec faq" data-s="質問集">
     <h2 class="slant">気になること</h2>
     <details><summary>お金はかかりますか？</summary><p>かかりません。診断も結果もすべて無料です。</p></details>
-    <details><summary>名前やメールの入力は必要ですか？</summary><p>必要ありません。答えはお使いの画面の中だけで計算し、どこにも送りません。</p></details>
+    <details><summary>名前やメールの入力は必要ですか？</summary><p>必要ありません。答えと結果はお使いの画面の中だけで計算し、どこにも送りません。ページの改善のため、開いた画面・見た時間・タップした場所だけを、名前なしで記録しています。</p></details>
     <details><summary>副業をしたことがなくても大丈夫？</summary><p>大丈夫です。ふだんの過ごし方や好みを選ぶだけなので、知識はいりません。</p></details>
     <details><summary>結果どおりにすれば稼げますか？</summary><p>収入を約束するものではありません。向き不向きを知って、最初に試すものを選ぶための診断です。</p></details>
+    <details><summary>診断のあとに、何か案内されますか？</summary><p id="after">結果のあとに、無料の「アフィリエイト攻略本」を受け取れる公式LINEをご案内します。追加するかどうかは自由です。</p></details>
+    <details><summary>運営者は、有料のものを売っていますか？</summary><p>はい。noteで、有料の月額メンバーシップ（非公開のアフィリエイト案件の紹介）と、有料記事（1本500円）を販売しています。この診断と結果を見るために、購入や申し込みは必要ありません。</p></details>
   </section>
-  <footer><b>運営：CHOKUDORI ASP</b><p>この診断は選択内容をもとにした目安です。会社にお勤めの方は、始める前に勤務先の規則をご確認ください。写真の人物はAIで作成しています。</p></footer>
+  <footer data-s="運営者"><b>運営：CHOKUDORI ASP（株式会社Lepont）</b><p>アフィリエイト（商品を紹介して報酬を受け取る仕組み）の案件を扱う会社です。お問い合わせは<a href="https://x.com/chokudori_asp" target="_blank" rel="noopener">Xの @chokudori_asp</a>へ。</p><p>診断は無料です。運営者は、診断とは別に有料の会員サービスと記事をnoteで販売しています。</p><p>この診断は選択内容をもとにした目安です。会社にお勤めの方は、始める前に勤務先の規則をご確認ください。写真の人物はAIで作成しています。</p></footer>
 </main>
 
 <div id="quiz" hidden>

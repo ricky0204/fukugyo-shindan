@@ -11,6 +11,7 @@ https://chokudori-shindan.onrender.com/
 URLの最後に付けた文字で、友だち追加の入口が変わります。`?from=x` / `?from=note` / `?from=threads`（なし＝共通）
 
 ## 個人情報
-答えはブラウザの中だけで計算し、どこにも送信しません。
+答えと結果はブラウザの中だけで計算し、どこにも送信しません。
+開いた画面・見た区画・滞在秒数・タップ位置・入口だけを、名前なしで記録します（`js/stat.js` → `stats/server.js`）。自分のアクセスを除くには、一度 `?nostat` を付けて開きます。
 
 アイコン：Lucide（ISC License）／フォント：Noto Sans JP（SIL Open Font License 1.1）

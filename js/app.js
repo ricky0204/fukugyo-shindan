@@ -1,10 +1,12 @@
 import { $, $$, ic, el, icons, calm, wait, play, buzz, burst, burstAt, wipe, sound } from './fx.js';
 import { QS, TYPES, LINE, KEYWORD, TALK, score } from './data.js';
 import { UI, label } from './widgets.js';
+import { view, act } from './stat.js';
 
 const BG = ['#FFD500', '#FF71CF', '#151515', '#FFD500', '#FF71CF', '#FFF6C9', '#FFD500', '#151515'];
 const from = new URLSearchParams(location.search).get('from');
 const lineUrl = LINE[from] || LINE.other;
+const only = from === 'xad';   // X広告から来た方には「診断だけ」。広告で伝えた内容どおり、公式LINEの案内は出さない
 const store = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* 保存できない環境でも動く */ } } };
 let ans = store.get('ans') || [], busy = false, cur = null, seq = 0;
 const say = t => { $('#live').textContent = t; };
@@ -14,6 +16,7 @@ function show(st) {
   cur = st; seq++; document.body.dataset.v = st.v;
   $('#home').hidden = st.v !== 'home'; $('#result').hidden = st.v !== 'result'; $('#quiz').hidden = st.v === 'home' || st.v === 'result';
   $('#react').hidden = true; busy = false; scrollTo(0, 0);
+  view(st.v === 'q' ? 'q' + (st.i + 1) : st.v);
   ({ home: () => {}, q: () => question(st.i), half, scratch, result })[st.v]();
 }
 async function go(st, { replace = false, color = '#FF71CF' } = {}) {
@@ -113,15 +116,15 @@ function radar(sc) {
 function result() {
   const sc = score(ans), key = sc[0][0], T = TYPES[key], R = $('#result'), sec = TYPES[sc[1][0]];
   R.innerHTML = `
-  <section class="rh"><img src="img/t_${key}.webp" alt=""><div class="rt"><p>あなたに合うのは</p><h1 tabindex="-1" style="--n:${[...T.n].reduce((a, c) => a + (c < 'z' ? .68 : 1), 0) + .4}">${T.n}</h1></div></section>
+  <section class="rh" data-s="結果"><img src="img/t_${key}.webp" alt=""><div class="rt"><p>あなたに合うのは</p><h1 tabindex="-1" style="--n:${[...T.n].reduce((a, c) => a + (c < 'z' ? .68 : 1), 0) + .4}">${T.n}</h1></div></section>
   <div class="wrap">
-    <p class="cat">${T.c}</p><p class="body">${T.w}</p>
-    <section class="rv"><h2 class="slant">向いている副業</h2><div class="jobs">${T.j.map((j, i) => `<button type="button" aria-expanded="${!i}" class="${i ? '' : 'open'}"><b>${j[0]}</b>${ic('plus')}<span><i>${j[1]}</i></span></button>`).join('')}</div></section>
-    <section class="rv"><h2 class="slant">8タイプとの相性</h2>${radar(sc)}<p class="body c">2番目に近いのは「<b>${sec.n}</b>」。<br>組み合わせると、自分らしい形になります。</p></section>
-    <section class="rv warn"><h2 class="slant">つまずきやすい所</h2><p class="body">${T.k}</p></section>
-    <section class="rv"><h2 class="slant">最初の1週間でやること</h2><ol class="todo">${T.d.map((d, i) => `<li><label><input type="checkbox"><span>${d}</span></label></li>`).join('')}</ol><p class="body c done" hidden>準備はばっちりです。あとは動くだけ！</p></section>
+    <div data-s="説明"><p class="cat">${T.c}</p><p class="body">${T.w}</p></div>
+    <section class="rv" data-s="向いている副業"><h2 class="slant">向いている副業</h2><div class="jobs">${T.j.map((j, i) => `<button type="button" aria-expanded="${!i}" class="${i ? '' : 'open'}"><b>${j[0]}</b>${ic('plus')}<span><i>${j[1]}</i></span></button>`).join('')}</div></section>
+    <section class="rv" data-s="相性グラフ"><h2 class="slant">8タイプとの相性</h2>${radar(sc)}<p class="body c">2番目に近いのは「<b>${sec.n}</b>」。<br>組み合わせると、自分らしい形になります。</p></section>
+    <section class="rv warn" data-s="つまずき"><h2 class="slant">つまずきやすい所</h2><p class="body">${T.k}</p></section>
+    <section class="rv" data-s="1週間でやること"><h2 class="slant">最初の1週間でやること</h2><ol class="todo">${T.d.map((d, i) => `<li><label><input type="checkbox"><span>${d}</span></label></li>`).join('')}</ol><p class="body c done" hidden>準備はばっちりです。あとは動くだけ！</p></section>
   </div>
-  <section class="line rv" id="line">
+  ${only ? '' : `<section class="line rv" id="line" data-s="LINE案内">
     <img class="pt" src="img/f_point.webp" alt="">
     <div class="wrap"><h2 class="slant">次の一歩は、<br>LINEで受け取る。</h2>
     <p class="body">${T.a}紹介の始め方をまとめた「アフィリエイト攻略本 2027年版」（全23ページ）を、公式LINEで無料でお渡ししています。</p>
@@ -129,22 +132,24 @@ function result() {
     <a class="btn lineb" href="${lineUrl}" target="_blank" rel="noopener">${ic('message-circle')}LINEで攻略本を受け取る</a>
     <ol class="how3"><li>LINEで友だちに追加</li><li>トークで「<b>${KEYWORD}</b>」と送る</li><li>攻略本が届く</li></ol>
     <p class="fine">もう友だちの方は <a href="${TALK}" target="_blank" rel="noopener">「${KEYWORD}」を送る画面を開く</a><br>「面談希望」と送ると、オンラインの無料相談（20分ほど）も申し込めます。</p></div>
-  </section>
-  <div class="wrap end"><h2 class="slant">友だちは、何タイプ？</h2><div class="two"><button class="btn sh" type="button">${ic('share-2')}結果をシェアする</button><button class="btn sv" type="button">${ic('download')}画像を保存する</button></div><button class="txt again" type="button">もう一度診断する</button></div>
-  <footer><b>運営：CHOKUDORI ASP</b><p>結果は選択内容をもとにした目安で、収入を約束するものではありません。会社にお勤めの方は、始める前に勤務先の規則をご確認ください。写真の人物はAIで作成しています。</p></footer>
-  <div class="dock"><a class="btn lineb" href="${lineUrl}" target="_blank" rel="noopener">${ic('message-circle')}LINEで攻略本を受け取る</a></div>`;
+  </section>`}
+  <div class="wrap end" data-s="シェア"><h2 class="slant">友だちは、何タイプ？</h2><div class="two"><button class="btn sh" type="button">${ic('share-2')}結果をシェアする</button><button class="btn sv" type="button">${ic('download')}画像を保存する</button></div><button class="txt again" type="button">もう一度診断する</button></div>
+  <footer data-s="運営者"><b>運営：CHOKUDORI ASP（株式会社Lepont）</b><p>診断は無料です。運営者は、診断とは別に有料の会員サービスと記事をnoteで販売しています。</p><p>結果は選択内容をもとにした目安で、収入を約束するものではありません。会社にお勤めの方は、始める前に勤務先の規則をご確認ください。写真の人物はAIで作成しています。</p></footer>
+  ${only ? '' : `<div class="dock"><a class="btn lineb" href="${lineUrl}" target="_blank" rel="noopener">${ic('message-circle')}LINEで攻略本を受け取る</a></div>`}`;
   $('h1', R).focus({ preventScroll: true }); say(`あなたに合うのは、${T.n}です。`);
   $$('.jobs button', R).forEach(b => b.onclick = () => { b.setAttribute('aria-expanded', b.classList.toggle('open')); play('tick'); });
   const cs = $$('.todo input', R); cs.forEach(c => c.onchange = () => { if (c.checked) { play('pop'); buzz(12); burstAt(c, 12, 6); } const all = cs.every(k => k.checked); $('.done', R).hidden = !all; if (all) { play('win'); burst(innerWidth / 2, innerHeight / 2, 60, 12); } });
   const url = new URL(`r/${key}/`, document.baseURI).href, text = `わたしに合う副業は「${T.n}」でした。`;
-  $('.sh', R).onclick = async () => { if (navigator.share) { try { await navigator.share({ title: 'あなたに合う副業診断', text, url }); } catch { /* 取り消し */ } } else window.open('https://x.com/intent/post?text=' + encodeURIComponent(text + '\n') + '&url=' + encodeURIComponent(url), '_blank', 'noopener'); };
-  $('.sv', R).onclick = async () => {
+  $('.sh', R).onclick = async () => { act('シェア'); if (navigator.share) { try { await navigator.share({ title: 'あなたに合う副業診断', text, url }); } catch { /* 取り消し */ } } else window.open('https://x.com/intent/post?text=' + encodeURIComponent(text + '\n') + '&url=' + encodeURIComponent(url), '_blank', 'noopener'); };
+  $('.sv', R).onclick = async () => { act('画像保存');
     const src = `img/card_${key}.jpg`;
     try { const f = new File([await (await fetch(src)).blob()], `副業診断_${T.n}.jpg`, { type: 'image/jpeg' }); if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) return await navigator.share({ files: [f] }); } catch (e) { if (e.name === 'AbortError') return; }
     const a = el(`<a href="${src}" download="副業診断_${T.n}.jpg"></a>`); document.body.append(a); a.click(); a.remove();
   };
-  $('.again', R).onclick = () => { ans = []; store.set('ans', ans); go({ v: 'q', i: 0 }, { color: '#FF71CF' }); };
+  $('.again', R).onclick = () => { act('もう一度'); ans = []; store.set('ans', ans); go({ v: 'q', i: 0 }, { color: '#FF71CF' }); };
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); $$('.rv', R).forEach(x => io.observe(x));
+  $$('.lineb', R).forEach(b => b.addEventListener('click', () => act('LINE')));
+  if (only) return;
   const dock = $('.dock', R), seen = { h: true, l: false };
   const io2 = new IntersectionObserver(es => { es.forEach(e => { seen[e.target.id === 'line' ? 'l' : 'h'] = e.isIntersecting; }); dock.classList.toggle('on', !seen.h && !seen.l); }); io2.observe($('.rh', R)); io2.observe($('#line', R));
 }
@@ -154,7 +159,8 @@ const fr = TYPES[new URLSearchParams(location.search).get('f')];
 if (fr) $('.kick').firstChild.replaceWith(`友だちは${fr.n}。`), $('.kick').childNodes[2].replaceWith('あなたは？');
 icons(document);
 $('#strip').innerHTML = Object.keys(TYPES).map(k => `<figure><img loading="lazy" src="img/t_${k}.webp" alt=""><figcaption>${TYPES[k].n}</figcaption></figure>`).join('');
-$$('.start').forEach(b => b.onclick = () => { ans = []; store.set('ans', ans); play('pop'); burstAt(b, 20); go({ v: 'q', i: 0 }); });
+if (only) $('#after').textContent = 'いいえ。結果を見て終わりです。登録や追加のお願いはありません。';
+$$('.start').forEach(b => b.onclick = () => { act('開始'); ans = []; store.set('ans', ans); play('pop'); burstAt(b, 20); go({ v: 'q', i: 0 }); });
 $('#back').onclick = () => history.back();
 $('#snd').onclick = e => { const o = sound.toggle(), b = e.currentTarget; b.setAttribute('aria-pressed', o); b.innerHTML = ic(o ? 'volume-2' : 'volume-x'); };
 if (!calm && matchMedia('(pointer:fine)').matches) $('#fv').onpointermove = e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; $$('[data-d]').forEach(n => { n.style.translate = `${x * n.dataset.d}px ${y * n.dataset.d}px`; }); };
