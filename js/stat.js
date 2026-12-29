@@ -28,6 +28,7 @@ export const act = name => { add({ y: 'act', p: scr || '', g: name }); flush(); 
 let tk; addEventListener('scroll', () => { if (!tk) tk = setTimeout(() => { tk = 0; look(); }, 250); }, { passive: true });
 addEventListener('click', e => {
   if (scr !== 'home' && scr !== 'result') return; const z = e.target.closest?.('[data-s]'); if (!z) return;
+  if (e.target.closest('#q1')) return;   // 最初の画面の質問1：答えが分かるので、押した場所は送らない
   const r = z.getBoundingClientRect(), b = e.target.closest('a,button,summary,label');
   add({ y: 'tap', p: scr, c: z.dataset.s, x: (e.clientX - r.left) / r.width * 100, v: (e.clientY - r.top) / r.height * 100, b: b ? 1 : 0 });
 }, { capture: true, passive: true });

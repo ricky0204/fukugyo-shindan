@@ -12,7 +12,7 @@ const say = t => { $('#live').textContent = t; };
 function show(st) {
   cur = st; seq++; document.body.dataset.v = st.v;
   $('#home').hidden = st.v !== 'home'; $('#result').hidden = st.v !== 'result'; $('#quiz').hidden = st.v === 'home' || st.v === 'result';
-  $('#react').hidden = true; busy = false; scrollTo(0, 0);
+  $('#react').hidden = true; busy = false; $('#stage').classList.remove('locked'); $$('#q1 .picked').forEach(b => b.classList.remove('picked')); scrollTo(0, 0);
   view(st.v === 'q' ? 'q' + (st.i + 1) : st.v);
   ({ home: () => {}, q: () => question(st.i), half, scratch, result })[st.v]();
 }
@@ -142,6 +142,11 @@ const fr = TYPES[new URLSearchParams(location.search).get('f')];
 if (fr) $('.kick').firstChild.replaceWith(`友だちは${fr.n}。`), $('.kick').childNodes[2].replaceWith('あなたは？');
 icons(document);
 $('#strip').innerHTML = Object.keys(TYPES).map(k => `<figure><img loading="lazy" src="img/t_${k}.webp" alt=""><figcaption>${TYPES[k].n}</figcaption></figure>`).join('');
+/* 質問1は最初の画面に出す（12/29：質問1の前に73%が離れていたため） */
+UI.cards($('#q1 .ui'), QS[0], (n, node) => {
+  if (busy) return;
+  act('開始'); ans = []; view('q1'); answer(0, n, node);
+});
 $$('.start').forEach(b => b.onclick = () => { act('開始'); ans = []; store.set('ans', ans); play('pop'); burstAt(b, 20); go({ v: 'q', i: 0 }); });
 $('#back').onclick = () => history.back();
 $('#snd').onclick = e => { const o = sound.toggle(), b = e.currentTarget; b.setAttribute('aria-pressed', o); b.innerHTML = ic(o ? 'volume-2' : 'volume-x'); };
