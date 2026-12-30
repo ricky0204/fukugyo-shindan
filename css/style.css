@@ -335,3 +335,9 @@ input[type=range]::-moz-range-thumb{width:36px;height:36px;border-radius:50%;bac
 @media(max-height:720px){.qh{padding:16px 4px 10px}.how{margin-top:10px}.mf{height:31svh}.val{margin:6px 0}.tk{margin-bottom:6px}input[type=range]{height:46px}.gf{height:36svh;margin-bottom:10px}.hold{height:58px}.btn{min-height:56px}.scr{width:min(100%,49svh)}.phone{padding:10px 12px 12px;gap:7px}.clk b{font-size:36px}.clk{margin-bottom:0}.phone button{padding:7px 11px}.phone em{width:38px;height:38px}.deck{height:38svh;margin-bottom:18px}.yn button{width:62px;height:62px}.tok{margin:12px 0 8px}.htx{font-size:17px}.txt{margin-top:6px}}
 @media(max-height:640px){.fv-cta p{display:none}.qh{padding-top:16px}.pt{top:-150px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* 12/31 結果のLINE案内：30日の手順の続きを見せる */
+.peek{position:relative;width:min(100%,330px);margin:26px auto 22px;rotate:-2deg;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 10px 26px #3d092b55}
+.peek{height:330px}.peek img{width:100%;height:auto}.peek:after{content:"";position:absolute;inset:190px 0 0;background:linear-gradient(#fff0,#fff 62%)}.peek p{position:absolute;z-index:1;left:0;right:0;bottom:14px;text-align:center;color:var(--d);font-size:17px;font-weight:900}
+.has{list-style:none;padding:0;display:flex;justify-content:center;gap:8px 18px;flex-wrap:wrap;font-weight:800;font-size:16px;margin:0 0 20px}.has b{font-weight:900;font-size:23px}
+.lineb+.fine{margin-top:20px}.fine+.fine{margin-top:8px}

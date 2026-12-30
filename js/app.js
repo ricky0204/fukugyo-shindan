@@ -126,16 +126,17 @@ function result() {
   </div>
   ${only ? '' : `<section class="line rv" id="line" data-s="LINE案内">
     <img class="pt" src="img/f_point.webp" alt="">
-    <div class="wrap"><h2 class="slant">次の一歩は、<br>LINEで受け取る。</h2>
-    <p class="body">${T.a}紹介の始め方をまとめた「アフィリエイト攻略本 2027年版」（全23ページ）を、公式LINEで無料でお渡ししています。</p>
-    <div class="book" tabindex="0" aria-label="攻略本の中身">${['表紙', 'そのまま使える投稿の型', 'AIへの指示文', '30日の手順'].map((t, i) => `<figure><img loading="lazy" src="img/book${i + 1}.webp" width="500" height="889" alt="攻略本：${t}"><figcaption>${t}</figcaption></figure>`).join('')}</div>
-    <a class="btn lineb" href="${lineUrl}" target="_blank" rel="noopener">${ic('message-circle')}LINEで攻略本を受け取る</a>
-    <ol class="how3"><li>LINEで友だちに追加</li><li>トークで「<b>${KEYWORD}</b>」と送る</li><li>攻略本が届く</li></ol>
-    <p class="fine">もう友だちの方は <a href="${TALK}" target="_blank" rel="noopener">「${KEYWORD}」を送る画面を開く</a><br>「面談希望」と送ると、オンラインの無料相談（20分ほど）も申し込めます。</p></div>
+    <div class="wrap"><h2 class="slant">2週目からの、<br>手順もあります。</h2>
+    <p class="body">ここまでが、${T.n}の最初の1週間。その先は「アフィリエイト攻略本 2027年版」に、30日の手順としてまとめました。${T.a}</p>
+    <div class="peek"><img src="img/book4.webp" width="500" height="889" alt="攻略本の「30日の手順」のページ"><p>15日目からの続きは、LINEで</p></div>
+    <ul class="has"><li><b>30日</b>の手順</li><li><b>8本</b>の投稿の型</li><li>AIへの<b>指示文</b></li></ul>
+    <a class="btn lineb" href="${lineUrl}" target="_blank" rel="noopener">${ic('message-circle')}30日の手順を受け取る</a>
+    <p class="fine">無料・全23ページ。友だちに追加して「<b>${KEYWORD}</b>」と送ると、LINEに届きます。</p>
+    <p class="fine">もう友だちの方は <a href="${TALK}" target="_blank" rel="noopener">「${KEYWORD}」を送る画面を開く</a></p></div>
   </section>`}
   <div class="wrap end" data-s="シェア"><h2 class="slant">友だちは、何タイプ？</h2><div class="two"><button class="btn sh" type="button">${ic('share-2')}結果をシェアする</button><button class="btn sv" type="button">${ic('download')}画像を保存する</button></div><button class="txt again" type="button">もう一度診断する</button></div>
   <footer data-s="運営者"><b>運営：CHOKUDORI ASP（株式会社Lepont）</b><p>診断は無料です。運営者は、診断とは別に有料の会員サービスと記事をnoteで販売しています。</p><p>結果は選択内容をもとにした目安で、収入を約束するものではありません。会社にお勤めの方は、始める前に勤務先の規則をご確認ください。写真の人物はAIで作成しています。</p></footer>
-  ${only ? '' : `<div class="dock"><a class="btn lineb" href="${lineUrl}" target="_blank" rel="noopener">${ic('message-circle')}LINEで攻略本を受け取る</a></div>`}`;
+  ${only ? '' : `<div class="dock"><a class="btn lineb" href="${lineUrl}" target="_blank" rel="noopener">${ic('message-circle')}30日の手順を受け取る</a></div>`}`;
   $('h1', R).focus({ preventScroll: true }); say(`あなたに合うのは、${T.n}です。`);
   $$('.jobs button', R).forEach(b => b.onclick = () => { b.setAttribute('aria-expanded', b.classList.toggle('open')); play('tick'); });
   const cs = $$('.todo input', R); cs.forEach(c => c.onchange = () => { if (c.checked) { play('pop'); buzz(12); burstAt(c, 12, 6); } const all = cs.every(k => k.checked); $('.done', R).hidden = !all; if (all) { play('win'); burst(innerWidth / 2, innerHeight / 2, 60, 12); } });
