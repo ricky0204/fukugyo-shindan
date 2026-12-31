@@ -8,7 +8,8 @@ const from = new URLSearchParams(location.search).get('from');
 const lineUrl = LINE[from] || LINE.other;
 const only = from === 'xad';   // X広告から来た方には「診断だけ」。広告で伝えた内容どおり、公式LINEの案内は出さない
 const store = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* 保存できない環境でも動く */ } } };
-let ans = store.get('ans') || [], busy = false, cur = null, seq = 0;
+let ans = store.get('ans') || []; if (ans.some((n, k) => !QS[k]?.o[n])) ans = [];   // 質問を変える前の答えが残っていたら使わない
+let busy = false, cur = null, seq = 0;
 const say = t => { $('#live').textContent = t; };
 
 /* 画面の移動（ブラウザの「戻る」でも前の質問に戻れる） */
@@ -157,7 +158,7 @@ function result() {
 
 /* 起動 */
 const fr = TYPES[new URLSearchParams(location.search).get('f')];
-if (fr) $('.kick').firstChild.replaceWith(`友だちは${fr.n}。`), $('.kick').childNodes[2].replaceWith('あなたは？');
+if (fr) $('.kick').innerHTML = `友だちは${fr.n}。<br><em>あなたは？</em>`;
 icons(document);
 $('#strip').innerHTML = Object.keys(TYPES).map(k => `<figure><img loading="lazy" src="img/t_${k}.webp" alt=""><figcaption>${TYPES[k].n}</figcaption></figure>`).join('');
 if (only) $('#after').textContent = 'いいえ。結果を見て終わりです。登録や追加のお願いはありません。';
@@ -171,4 +172,4 @@ $('#back').onclick = () => history.back();
 $('#snd').onclick = e => { const o = sound.toggle(), b = e.currentTarget; b.setAttribute('aria-pressed', o); b.innerHTML = ic(o ? 'volume-2' : 'volume-x'); };
 if (!calm && matchMedia('(pointer:fine)').matches) $('#fv').onpointermove = e => { const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; $$('[data-d]').forEach(n => { n.style.translate = `${x * n.dataset.d}px ${y * n.dataset.d}px`; }); };
 show(valid(history.state));
-setTimeout(() => ['q1_0', 'q1_1', 'q1_2', 'q1_3', 'f_nice', 'f_wow'].forEach(n => { new Image().src = `img/${n}.webp`; }), 1200);
+setTimeout(() => ['f_nice', 'f_wow'].forEach(n => { new Image().src = `img/${n}.webp`; }), 1200);

@@ -7,7 +7,7 @@ const okBtn = t => `<button class="btn ok" type="button">${t}${ic('arrow-right')
 export const UI = {
   // 1. 写真をタップ
   cards(root, q, pick) {
-    root.append(el(`<div class="cards">${q.o.map((o, i) => `<button type="button" style="--n:${i};--im:url(${new URL(`img/q1_${i}.webp`, document.baseURI).href})"><span>${o[0]}</span></button>`).join('')}</div>`));
+    root.append(el(`<div class="cards${q.o.length < 3 ? ' duo' : ''}">${q.o.map((o, i) => `<button type="button" style="--n:${i};--im:url(${new URL(`img/${q.im || 'q1_'}${i}.webp`, document.baseURI).href})"><span>${o[0]}</span></button>`).join('')}</div>`));
     $$('button', root).forEach((b, i) => b.onclick = () => pick(i, b));
   },
   // 2. 友だちの声
