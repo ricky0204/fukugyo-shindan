@@ -5,7 +5,9 @@ const Q = new URLSearchParams(location.search), clean = s => (s || '').replace(/
 let on = !navigator.webdriver || Q.has('stattest');
 try { if (Q.has('nostat')) localStorage.setItem('nostat', '1'); if (localStorage.getItem('nostat')) on = false; } catch { /* 使えない環境 */ }
 let s; try { s = sessionStorage.getItem('sid'); if (!s) sessionStorage.setItem('sid', s = Math.random().toString(36).slice(2, 12).padEnd(10, '0')); } catch { s = Math.random().toString(36).slice(2, 12).padEnd(10, '0'); }
-const m = { f: clean(Q.get('from')) || 'none', a: clean(Q.get('ad')), w: innerWidth, h: innerHeight, k: Q.has('stattest') ? 'test' : '' };
+// ボタンの文言の比較：A・Bを半分ずつ。同じ人には同じ方を出す
+export const ab = (() => { let v = Q.get('ab'); try { v = /^[AB]$/.test(v) ? v : localStorage.getItem('ab'); if (!/^[AB]$/.test(v)) v = Math.random() < .5 ? 'A' : 'B'; localStorage.setItem('ab', v); } catch { if (!/^[AB]$/.test(v)) v = 'A'; } return v; })();
+const m = { v: '5' + ab, f: clean(Q.get('from')) || 'none', a: clean(Q.get('ad')), w: innerWidth, h: innerHeight, k: Q.has('stattest') ? 'test' : '' };
 let buf = [], n = Date.now() % 1e9, scr = null, t0 = 0, shown = 0, secs = new Set(), deep = 0;
 const post = body => fetch(URL_, { method: 'POST', body, keepalive: true, headers: { 'Content-Type': 'text/plain' } });
 async function flush(last) {

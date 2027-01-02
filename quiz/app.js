@@ -3,7 +3,7 @@ import { QS, TYPES, score } from './data.js';
 import { UI, label } from '../js/widgets.js';
 import { view, act } from '../js/stat.js';
 
-const BG = ['#FFD500', '#FF71CF', '#151515', '#FFD500', '#FF71CF', '#FFF6C9', '#FFD500', '#151515'];
+const BG = ['#FFD500', '#FF71CF', '#FFD500', '#FF71CF', '#151515'], N = QS.length;
 const store = { get: k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch { /* 保存できない環境でも動く */ } } };
 let ans = store.get('ans') || []; if (ans.some((n, k) => !QS[k]?.o[n])) ans = [];   // 質問を変える前の答えが残っていたら使わない
 let busy = false, cur = null, seq = 0;
@@ -15,7 +15,7 @@ function show(st) {
   $('#home').hidden = st.v !== 'home'; $('#result').hidden = st.v !== 'result'; $('#quiz').hidden = st.v === 'home' || st.v === 'result';
   $('#react').hidden = true; busy = false; $('#stage').classList.remove('locked'); $$('#q1 .picked').forEach(b => b.classList.remove('picked')); scrollTo(0, 0);
   view(st.v === 'q' ? 'q' + (st.i + 1) : st.v);
-  ({ home: () => {}, q: () => question(st.i), half, scratch, result })[st.v]();
+  ({ home: () => {}, q: () => question(st.i), scratch, result })[st.v]();
 }
 async function go(st, { replace = false, color = '#FF71CF' } = {}) {
   history[replace ? 'replaceState' : 'pushState'](st, '');
@@ -24,7 +24,7 @@ async function go(st, { replace = false, color = '#FF71CF' } = {}) {
 addEventListener('popstate', e => show(valid(e.state)));
 const valid = st => {
   if (!st || st.v === 'home') return { v: 'home' };
-  const need = { q: st.i, half: 4, scratch: 8, result: 8 }[st.v];
+  const need = { q: st.i, scratch: N, result: N }[st.v] ?? N;
   for (let k = 0; k < need; k++) if (!(ans[k] >= 0)) return { v: 'home' };
   return st;
 };
@@ -33,7 +33,7 @@ const valid = st => {
 const RX = ['f_nice', 'f_wow', 'f_hello', 'f_think'];
 function bar(i) {
   $('#prog').innerHTML = QS.map((_, k) => `<u class="${k < i ? 'd' : k === i ? 'c' : ''}"></u>`).join('');
-  $('#prog').setAttribute('aria-valuenow', Math.min(8, i + 1));
+  $('#prog').setAttribute('aria-valuenow', Math.min(N, i + 1));
 }
 function question(i) {
   const q = QS[i], s = $('#stage'), quiz = $('#quiz');
@@ -42,7 +42,7 @@ function question(i) {
   s.innerHTML = `<div class="qh"><span class="qn" aria-hidden="true">Q${i + 1}</span><h2 tabindex="-1">${q.q.map((t, k) => `<span style="--n:${k}">${t}</span>`).join('')}</h2><p class="how">${q.how}</p></div><div class="ui"></div>`;
   UI[q.ui]($('.ui', s), q, (n, node) => answer(i, n, node));
   $('h2', s).focus({ preventScroll: true });
-  if (i < 7) new Image().src = `img/${RX[(i + 1) % 4]}.webp`;
+  if (i < N - 1) new Image().src = `img/${RX[(i + 1) % 4]}.webp`;
 }
 async function answer(i, n, node) {
   if (busy) return; busy = true; const id = seq;
@@ -53,30 +53,17 @@ async function answer(i, n, node) {
   $('p', r).textContent = t; $('img', r).src = `img/${RX[i % 4]}.webp`; r.hidden = false; say(t);
   await new Promise(done => { const k = setTimeout(done, 1150); r.onclick = () => { clearTimeout(k); done(); }; });
   if (id !== seq) return;
-  if (i === 3) go({ v: 'half' }, { color: '#111' });
-  else if (i === 7) go({ v: 'scratch' }, { color: '#FFD500' });
+  if (i === N - 1) go({ v: 'scratch' }, { color: '#FFD500' });
   else go({ v: 'q', i: i + 1 }, { color: BG[i + 1] === '#FFD500' ? '#FF71CF' : '#FFD500' });
-}
-
-/* 折り返し：ここまでの答えから、いま有力な3タイプを光らせる */
-function half() {
-  const quiz = $('#quiz'), s = $('#stage'); quiz.style.setProperty('--bg', '#FFD500'); quiz.dataset.t = 'light'; bar(4);
-  const top = score(ans.slice(0, 4)).slice(0, 3).map(x => x[0]);
-  s.className = 'st-half';
-  s.innerHTML = `<div class="qh"><h2 tabindex="-1"><span style="--n:0">もう半分！</span></h2></div><p class="htx">いまのところ、<br>有力なのはこの3タイプ</p>
-    <ul class="tok">${Object.keys(TYPES).map((k, i) => `<li class="${top.includes(k) ? 'lit' : ''}" style="--n:${i}">${ic(TYPES[k].i)}<span>${TYPES[k].s}</span></li>`).join('')}</ul>
-    <p class="hsub">後半の答えで、まだひっくり返ります。</p><button class="btn ok" type="button">後半へすすむ${ic('arrow-right')}</button><img class="hw" src="img/f_think.webp" alt="">`;
-  $('.ok', s).onclick = () => go({ v: 'q', i: 4 }, { replace: true, color: '#FFD500' });
-  $('h2', s).focus({ preventScroll: true });
 }
 
 /* 分析 → こすって結果を見る */
 async function scratch() {
-  const id = seq, quiz = $('#quiz'), s = $('#stage'); quiz.style.setProperty('--bg', '#FF71CF'); quiz.dataset.t = 'light'; bar(8);
+  const id = seq, quiz = $('#quiz'), s = $('#stage'); quiz.style.setProperty('--bg', '#FF71CF'); quiz.dataset.t = 'light'; bar(N);
   const key = score(ans)[0][0], T = TYPES[key]; new Image().src = `img/t_${key}.webp`;
   if (!calm) {
     s.className = 'st-an'; s.innerHTML = '<p class="an"></p><p class="ans">あなたの答えを、組み合わせています</p>';
-    for (let i = 0; i < 8; i++) { const p = $('.an', s); if (!p || id !== seq) return; p.innerHTML = `<span>${label(QS[i].o[ans[i]][0])}</span>`; p.dataset.k = i % 3; play('tick'); await wait(230); }
+    for (let i = 0; i < N; i++) { const p = $('.an', s); if (!p || id !== seq) return; p.innerHTML = `<span>${label(QS[i].o[ans[i]][0])}</span>`; p.dataset.k = i % 3; play('tick'); await wait(230); }
     if (id !== seq) return;
   }
   s.className = 'st-scr';
